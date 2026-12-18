@@ -54,6 +54,9 @@ def generate_launch_description():
             "launch",
             "local_localization.launch.py"
         ),
+        launch_arguments={
+            "use_sim_time": "True"
+        }.items(),
     )
 
     safety_stop = Node(
