@@ -48,27 +48,30 @@ diffbot_ws/         # real ROS2 workspace (colcon) — code lives and builds her
 | `diffbot_description` | URDF/Xacro | 3D robot model, visual/collision geometry, joint definitions, and simulation parameters |
 | `diffbot_msgs` | Interfaces | Custom msg/srv/action definitions used across DiffBot packages |
 | `diffbot_controller` | Config/Launch/C++ | ros2_control controllers, the `simple_controller` differential-kinematics node, and joystick teleop |
-| `diffbot_localization` | Config/Launch/C++ | Sensor fusion — `imu_republisher` re-frames `/imu/out` to `base_footprint_ekf`; `robot_localization` EKF (`ekf.yaml`) fuses it with noisy wheel odometry (`odom_noisy`). Also `global_localization.launch.py` — `nav2_map_server` + `nav2_amcl` (`amcl.yaml`) + `nav2_lifecycle_manager`, particle-filter localization against a static map from `diffbot_mapping`; part of `simulated_robot.launch.py` bringup by default (`use_slam:=false`) |
-| `diffbot_mapping` | C++/Data | `mapping_with_known_poses` — hand-built log-odds occupancy grid mapper (Bresenham + inverse sensor model) from `/scan` + TF, run manually; pre-built maps (`small_house`, `small_warehouse`) for `nav2_map_server`; `slam.launch.py` — `slam_toolbox` (graph SLAM) + `map_saver_server`, wired into bringup via `use_slam:=true` |
-| `diffbot_firmware` | C++/Python/Arduino | Real hardware only — `diffbot_interface` (`hardware_interface::SystemInterface` plugin, talks to the Arduino over `LibSerial`/`/dev/ttyUSB0`), `mpu6050_driver.py` (I2C IMU driver publishing `/imu/out`), and the `robot_control`/`robot_control_inverted` Arduino sketches |
+| `diffbot_localization` | Config/Launch/C++ | Sensor fusion — `imu_republisher` re-frames `/imu/out` to `base_footprint_ekf`; `robot_localization` EKF (`ekf.yaml`) fuses it with noisy wheel odometry (`odom_noisy`). Also `global_localization.launch.py` — `nav2_map_server` + `nav2_amcl` (`amcl.yaml`) + `nav2_lifecycle_manager`, particle-filter localization against a static map from `diffbot_mapping`; part of both `simulated_robot.launch.py` and `real_robot.launch.py` bringup by default (`use_slam:=false`) |
+| `diffbot_mapping` | C++/Data | `mapping_with_known_poses` — hand-built log-odds occupancy grid mapper (Bresenham + inverse sensor model) from `/scan` + TF, run manually; pre-built maps (`small_house`, `small_warehouse`) for `nav2_map_server`; `slam.launch.py` — `slam_toolbox` (graph SLAM) + `map_saver_server`, wired into both bringups via `use_slam:=true` |
+| `diffbot_firmware` | C++/Python/Arduino | Real hardware only — `diffbot_interface` (`hardware_interface::SystemInterface` plugin, talks to the Arduino over `LibSerial`/`/dev/arduino`), `mpu6050_driver.py` (I2C IMU driver publishing `/imu/out`), and the `robot_control`/`robot_control_inverted` Arduino sketches |
 | `diffbot_utils` | C++ | `safety_stop` — watches `/scan`, publishes the `twist_mux` `safety_stop` lock and calls its `joy_turbo_increase`/`decrease` actions as obstacles enter the warning/danger zones |
-| `diffbot_bringup` | Launch | Top-level launch files — `simulated_robot.launch.py` (Gazebo + controller + joystick + EKF localization + `safety_stop`) and `real_robot.launch.py` (`diffbot_firmware` hardware interface + controller + joystick + `mpu6050_driver` + `safety_stop`) |
+| `diffbot_planning` | C++ | Standalone graph-search path planners over an occupancy grid — `dijkstra_planner` and `a_star_planner`, run manually (`ros2 run`), not wired into bringup |
+| `diffbot_motion` | C++ | Standalone motion planner — `pd_motion_planner` follows a planned path (PD control on pose error), publishes `/cmd_vel`; run manually, not wired into bringup |
+| `diffbot_bringup` | Launch | Top-level launch files — `simulated_robot.launch.py` (Gazebo + controller + joystick + EKF localization + AMCL/SLAM via `use_slam` + `safety_stop`) and `real_robot.launch.py` (`diffbot_firmware` hardware interface + RPLIDAR C1 (`sllidar_ros2`) + controller + joystick + `mpu6050_driver` + AMCL/SLAM via `use_slam` + `safety_stop`) |
 
 ## Bringup
 
 Top-level launch files (`diffbot_bringup`) that bring up the whole robot in one command:
 
 ```sh
-ros2 launch diffbot_bringup simulated_robot.launch.py   # gazebo + controller + joystick + EKF localization
-ros2 launch diffbot_bringup real_robot.launch.py        # diffbot_firmware + controller + joystick + mpu6050_driver
+ros2 launch diffbot_bringup simulated_robot.launch.py   # gazebo + controller + joystick + EKF localization + AMCL/SLAM
+ros2 launch diffbot_bringup real_robot.launch.py        # diffbot_firmware + RPLIDAR + controller + joystick + mpu6050_driver + AMCL/SLAM
 ```
 
 Both always run the full `diff_drive_controller` path; `real_robot.launch.py` has no EKF step yet.
 
-`simulated_robot.launch.py` also takes `use_slam` (default `false`): `false` runs AMCL against a known map (`map_name`, default `small_house`); `true` runs `slam_toolbox` instead to build a new map live, with a matching RViz config for each. The EKF (`local_localization`) runs either way — it's a separate, lower layer (fuses wheel odom + IMU) from this map-relative choice.
+Both launch files take `use_slam` (default `false`): `false` runs AMCL against a known map (`map_name`, default `small_house`); `true` runs `slam_toolbox` instead to build a new map live, with a matching RViz config for each. The EKF (`local_localization`, simulated only) runs either way — it's a separate, lower layer (fuses wheel odom + IMU) from this map-relative choice.
 
 ```sh
 ros2 launch diffbot_bringup simulated_robot.launch.py world_name:=small_house use_slam:=true
+ros2 launch diffbot_bringup real_robot.launch.py use_slam:=true
 ```
 
 <p align="center">
@@ -88,6 +91,17 @@ Wheel velocity control goes through `ros2_control`, configured in `diffbot_contr
 ros2 launch diffbot_controller controller.launch.py                              # simple_controller (default)
 ros2 launch diffbot_controller controller.launch.py use_simple_controller:=False  # diff_drive_controller
 ```
+
+## Path & motion planning (standalone)
+
+`diffbot_planning` and `diffbot_motion` are not wired into bringup — run them manually alongside `simulated_robot.launch.py` (with a map/AMCL running) to try them out:
+
+```sh
+ros2 run diffbot_planning a_star_planner      # /map + /goal_pose -> /a_star/path
+ros2 run diffbot_motion pd_motion_planner     # /a_star/path -> /cmd_vel (PD path tracking)
+```
+
+`dijkstra_planner` works the same way, publishing `/dijkstra/path` instead.
 
 ## Comparing odometry (PlotJuggler)
 
