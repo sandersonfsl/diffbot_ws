@@ -28,44 +28,44 @@ Both bringup launch files default to `use_slam:=false`: `nav2_map_server` loads 
 
 Hand-built occupancy grid mapper in `diffbot_mapping`: consumes `/scan` + TF (ground-truth pose), raycasts each scan with Bresenham's line algorithm, and updates cell occupancy via a log-odds inverse sensor model (log-odds instead of raw probability so updates are a simple add, no overflow near 0/1). Run manually, not part of bringup — used to produce the static maps (`small_house`, `small_warehouse`) that `nav2_map_server` loads later.
 
-## Path & motion planning (standalone)
+## Path & motion planning (Nav2 plugins)
 
-`diffbot_planning` and `diffbot_motion` are not wired into bringup — run them manually alongside `simulated_robot.launch.py` (with a map/AMCL running) to try them out:
+`diffbot_planning` and `diffbot_motion` are Nav2 plugins, not standalone nodes. `diffbot_navigation` launches the Nav2 servers that load them; run it alongside `simulated_robot.launch.py` (map/AMCL running):
 
 ```sh
-ros2 run diffbot_planning a_star_planner      # /map + /goal_pose -> /a_star/path
-ros2 run diffbot_motion pd_motion_planner     # /a_star/path -> /cmd_vel (PD path tracking)
+ros2 launch diffbot_navigation navigation.launch.py
 ```
 
-`dijkstra_planner` works the same way, publishing `/dijkstra/path` instead, but reads `/costmap` (see [Costmap](#costmap)) instead of `/map`; `a_star_planner` still reads `/map`. `pure_pursuit` (`diffbot_motion`) is an alternative to `pd_motion_planner` with the same input/output topics.
+| Server | Plugin ids | Implementation |
+| --- | --- | --- |
+| `planner_server` | `GridBased`, `GridBasedFast` | `DijkstraPlanner`, `AStarPlanner` (`nav2_core::GlobalPlanner`) |
+| `controller_server` | `FollowPath`, `PurePursuit` | `PDMotionPlanner`, `PurePursuit` (`nav2_core::Controller`) |
+| `smoother_server` | `simple_smoother` | `nav2_smoother::SimpleSmoother`, called by the planners to smooth the path |
+
+Plugin parameters (gains, velocity limits, lookahead) live in `diffbot_navigation/config/`. The controller's `cmd_vel` feeds the `navigation` input of `twist_mux`.
 
 Why these specific algorithms:
-- Graph built via **cell decomposition** over the occupancy grid (not a visibility graph or Voronoi diagram) — it's grid-native, no extra geometry needed on top of `nav_msgs/OccupancyGrid`.
+- Graph built via **cell decomposition** over the costmap grid (not a visibility graph or Voronoi diagram) — it's grid-native, no extra geometry needed.
 - **A*** is Dijkstra plus a Manhattan-distance heuristic — same optimality guarantee, fewer cells expanded.
-- **Costmap-based cost** (Dijkstra): with a costmap the best path is the lowest total cost, not the fewest cells, so the planner may take a slightly longer route that stays clear of obstacles.
+- **Costmap-based cost**: the best path is the lowest total cost, not the fewest cells, so the planner may take a slightly longer route that stays clear of obstacles.
 - **PD, no I term**: a continuously re-planned path tracker has little steady-state error to fight, unlike a fixed-setpoint controller.
 
-Both get rewritten as Nav2 plugins (global planner / controller server) in a later phase — these standalone nodes are the first-principles version, kept as-is rather than superseded.
+These started as standalone nodes (subscribing to `/map` and `/goal_pose`, publishing a path and `/cmd_vel`) and were rewritten as plugins; the algorithms are unchanged, only the Nav2 lifecycle shell around them.
 
 ## Costmap
 
-`diffbot_navigation/config/costmap.yaml` configures a standalone `nav2_costmap_2d` node with three layers: `static_layer` (from `/map`), `obstacle_layer` (from `/scan`) and `inflation_layer`. The merged grid (values 0–255) is published on `/costmap`.
+Global and local costmaps are configured inside `planner_server.yaml` and `controller_server.yaml`, each with its own layers:
 
-Why: a plain occupancy grid treats the robot as a point and knows nothing about obstacles that appeared after mapping. The costmap inflates obstacles by the robot's footprint and adds a cost gradient around them, so planners keep their distance.
+- **Global** (planning): `static_layer` (from `/map`), `obstacle_layer` (from `/scan`), `inflation_layer`.
+- **Local** (control): rolling 3×3 m window, `obstacle_layer` + `inflation_layer`, updated faster.
 
-Not wired into bringup. Run it manually (needs `ros-humble-nav2-costmap-2d`); the node is a lifecycle node, so configure and activate it:
+Why: a plain occupancy grid treats the robot as a point and knows nothing about obstacles that appeared after mapping. The costmap (values 0–255) inflates obstacles by the robot's footprint and adds a cost gradient around them, so planners keep their distance.
 
-```sh
-ros2 run nav2_costmap_2d nav2_costmap_2d --ros-args --params-file src/diffbot_navigation/config/costmap.yaml
-ros2 lifecycle set /costmap configure
-ros2 lifecycle set /costmap activate
-```
-
-In a later phase Nav2's global/local costmaps (inside `planner_server`/`controller_server`) replace this standalone node.
+`diffbot_navigation/config/costmap.yaml` is the earlier standalone version of the same layers; it is no longer used by the launch file.
 
 ## twist_mux priority
 
-`twist_mux_topics.yaml` arbitrates `cmd_vel` sources by priority: `joystick` (99) > `keyboard` (90) > `navigation` (80, fed by `pd_motion_planner`/`pure_pursuit`). Manual input always overrides autonomous commands.
+`twist_mux_topics.yaml` arbitrates `cmd_vel` sources by priority: `joystick` (99) > `keyboard` (90) > `navigation` (80, fed by the Nav2 `controller_server`). Manual input always overrides autonomous commands.
 
 ## Hardware interface (`diffbot_firmware`)
 

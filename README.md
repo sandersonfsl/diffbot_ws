@@ -79,9 +79,9 @@ diffbot_ws/
 | `diffbot_mapping` | Occupancy grid mapping and SLAM (`slam_toolbox`) | [technical overview](docs/technical_overview.md) |
 | `diffbot_firmware` | Real hardware: Arduino interface, IMU driver, Arduino sketches | [setup](docs/raspberry_pi_setup.md), [technical overview](docs/technical_overview.md) |
 | `diffbot_utils` | LiDAR-based safety stop | [technical overview](docs/technical_overview.md) |
-| `diffbot_planning` | Standalone Dijkstra/A* path planners | [technical overview](docs/technical_overview.md) |
-| `diffbot_motion` | Standalone PD/Pure Pursuit path-tracking planners | [technical overview](docs/technical_overview.md) |
-| `diffbot_navigation` | Costmap config (static, obstacle and inflation layers) for Nav2 | [technical overview](docs/technical_overview.md) |
+| `diffbot_planning` | Nav2 global planner plugins (Dijkstra, A*) | [technical overview](docs/technical_overview.md) |
+| `diffbot_motion` | Nav2 controller plugins (PD, Pure Pursuit) | [technical overview](docs/technical_overview.md) |
+| `diffbot_navigation` | Nav2 planner/controller/smoother servers, costmaps and launch | [technical overview](docs/technical_overview.md) |
 | `diffbot_bringup` | Top-level launch files (simulated and real robot) | |
 
 ## Battery (3S LiPo, 2.2Ah)
