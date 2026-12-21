@@ -106,7 +106,10 @@ def generate_launch_description():
         parameters=[
             {"node_names": lifecycle_nodes},
             {"use_sim_time": use_sim_time},
-            {"autostart": True}
+            {"autostart": True},
+            # Default 4 s: a loaded Pi can miss one heartbeat and the manager
+            # then deactivates every Nav2 node.
+            {"bond_timeout": 10.0}
         ],
     )
 
