@@ -37,14 +37,31 @@ ros2 run diffbot_planning a_star_planner      # /map + /goal_pose -> /a_star/pat
 ros2 run diffbot_motion pd_motion_planner     # /a_star/path -> /cmd_vel (PD path tracking)
 ```
 
-`dijkstra_planner` works the same way, publishing `/dijkstra/path` instead. `pure_pursuit` (`diffbot_motion`) is an alternative to `pd_motion_planner` with the same input/output topics.
+`dijkstra_planner` works the same way, publishing `/dijkstra/path` instead, but reads `/costmap` (see [Costmap](#costmap)) instead of `/map`; `a_star_planner` still reads `/map`. `pure_pursuit` (`diffbot_motion`) is an alternative to `pd_motion_planner` with the same input/output topics.
 
 Why these specific algorithms:
 - Graph built via **cell decomposition** over the occupancy grid (not a visibility graph or Voronoi diagram) — it's grid-native, no extra geometry needed on top of `nav_msgs/OccupancyGrid`.
 - **A*** is Dijkstra plus a Manhattan-distance heuristic — same optimality guarantee, fewer cells expanded.
+- **Costmap-based cost** (Dijkstra): with a costmap the best path is the lowest total cost, not the fewest cells, so the planner may take a slightly longer route that stays clear of obstacles.
 - **PD, no I term**: a continuously re-planned path tracker has little steady-state error to fight, unlike a fixed-setpoint controller.
 
 Both get rewritten as Nav2 plugins (global planner / controller server) in a later phase — these standalone nodes are the first-principles version, kept as-is rather than superseded.
+
+## Costmap
+
+`diffbot_navigation/config/costmap.yaml` configures a standalone `nav2_costmap_2d` node with three layers: `static_layer` (from `/map`), `obstacle_layer` (from `/scan`) and `inflation_layer`. The merged grid (values 0–255) is published on `/costmap`.
+
+Why: a plain occupancy grid treats the robot as a point and knows nothing about obstacles that appeared after mapping. The costmap inflates obstacles by the robot's footprint and adds a cost gradient around them, so planners keep their distance.
+
+Not wired into bringup. Run it manually (needs `ros-humble-nav2-costmap-2d`); the node is a lifecycle node, so configure and activate it:
+
+```sh
+ros2 run nav2_costmap_2d nav2_costmap_2d --ros-args --params-file src/diffbot_navigation/config/costmap.yaml
+ros2 lifecycle set /costmap configure
+ros2 lifecycle set /costmap activate
+```
+
+In a later phase Nav2's global/local costmaps (inside `planner_server`/`controller_server`) replace this standalone node.
 
 ## twist_mux priority
 

@@ -81,6 +81,7 @@ diffbot_ws/
 | `diffbot_utils` | LiDAR-based safety stop | [technical overview](docs/technical_overview.md) |
 | `diffbot_planning` | Standalone Dijkstra/A* path planners | [technical overview](docs/technical_overview.md) |
 | `diffbot_motion` | Standalone PD/Pure Pursuit path-tracking planners | [technical overview](docs/technical_overview.md) |
+| `diffbot_navigation` | Costmap config (static, obstacle and inflation layers) for Nav2 | [technical overview](docs/technical_overview.md) |
 | `diffbot_bringup` | Top-level launch files (simulated and real robot) | |
 
 ## Battery (3S LiPo, 2.2Ah)
