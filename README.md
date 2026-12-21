@@ -46,7 +46,7 @@ colcon build
 
 ```sh
 ros2 launch diffbot_bringup simulated_robot.launch.py   # Gazebo + controller + joystick + EKF + AMCL/SLAM + Nav2
-ros2 launch diffbot_bringup real_robot.launch.py        # RPLIDAR + diffbot_firmware + controller + joystick + AMCL/SLAM
+ros2 launch diffbot_bringup real_robot.launch.py        # RPLIDAR + diffbot_firmware + controller + joystick + AMCL/SLAM + Nav2
 ```
 
 Both take `use_slam` (default `false`: AMCL against `map_name`, default `small_house`; `true`: build a new map with `slam_toolbox`) and `simulated_robot.launch.py` also takes `world_name`:

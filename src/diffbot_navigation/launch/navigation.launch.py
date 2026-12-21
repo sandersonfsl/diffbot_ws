@@ -6,6 +6,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from nav2_common.launch import RewrittenYaml
 
 
 def generate_launch_description():
@@ -19,6 +20,14 @@ def generate_launch_description():
         "behavior_tree",
         "simple_navigation_w_replanning_and_recovery.xml")
 
+    # The costmaps run as sub-nodes with their own use_sim_time in the YAML,
+    # which a launch-level parameter does not reach, so rewrite it in the file.
+    def with_sim_time(yaml_name):
+        return RewrittenYaml(
+            source_file=os.path.join(diffbot_navigation_pkg, "config", yaml_name),
+            param_rewrites={"use_sim_time": use_sim_time},
+            convert_types=True)
+
     use_sim_time_arg = DeclareLaunchArgument(
         "use_sim_time",
         default_value="true"
@@ -29,10 +38,7 @@ def generate_launch_description():
         executable="controller_server",
         output="screen",
         parameters=[
-            os.path.join(
-                diffbot_navigation_pkg,
-                "config",
-                "controller_server.yaml"),
+            with_sim_time("controller_server.yaml"),
             {"use_sim_time": use_sim_time}
         ],
     )
@@ -43,10 +49,7 @@ def generate_launch_description():
         name="planner_server",
         output="screen",
         parameters=[
-            os.path.join(
-                diffbot_navigation_pkg,
-                "config",
-                "planner_server.yaml"),
+            with_sim_time("planner_server.yaml"),
             {"use_sim_time": use_sim_time}
         ],
     )

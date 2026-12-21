@@ -40,7 +40,7 @@ Hand-built occupancy grid mapper in `diffbot_mapping`: consumes `/scan` + TF (gr
 | `behavior_server` | `spin`, `backup`, `wait` | recovery behaviors |
 | `bt_navigator` | — | runs the behavior tree, exposes `navigate_to_pose` |
 
-A `lifecycle_manager` configures and activates all of them in order. The controller's `cmd_vel` feeds the `navigation` input of `twist_mux`.
+`real_robot.launch.py` includes it too, with `use_sim_time:=False`; the launch file rewrites `use_sim_time` inside the planner/controller YAMLs, because the costmap sub-nodes read it from there. A `lifecycle_manager` configures and activates all of them in order. The controller's `cmd_vel` feeds the `navigation` input of `twist_mux`.
 
 **Behavior tree** (`diffbot_navigation/behavior_tree/`): three trees of increasing capability; the launch file points `bt_navigator` at the last one.
 1. `simple_navigation` — plan once, follow the path.

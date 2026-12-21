@@ -92,6 +92,17 @@ def generate_launch_description():
         condition=IfCondition(use_slam)
     )
 
+    navigation = IncludeLaunchDescription(
+        os.path.join(
+            get_package_share_directory("diffbot_navigation"),
+            "launch",
+            "navigation.launch.py"
+        ),
+        launch_arguments={
+            "use_sim_time": "False"
+        }.items(),
+    )
+
     return LaunchDescription([
         use_slam_arg,
         hardware_interface,
@@ -102,4 +113,5 @@ def generate_launch_description():
         safety_stop,
         localization,
         slam,
+        navigation,
     ])
