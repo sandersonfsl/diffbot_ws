@@ -45,7 +45,7 @@ colcon build
 ```
 
 ```sh
-ros2 launch diffbot_bringup simulated_robot.launch.py   # Gazebo + controller + joystick + EKF + AMCL/SLAM
+ros2 launch diffbot_bringup simulated_robot.launch.py   # Gazebo + controller + joystick + EKF + AMCL/SLAM + Nav2
 ros2 launch diffbot_bringup real_robot.launch.py        # RPLIDAR + diffbot_firmware + controller + joystick + AMCL/SLAM
 ```
 
@@ -81,7 +81,7 @@ diffbot_ws/
 | `diffbot_utils` | LiDAR-based safety stop | [technical overview](docs/technical_overview.md) |
 | `diffbot_planning` | Nav2 global planner plugins (Dijkstra, A*) | [technical overview](docs/technical_overview.md) |
 | `diffbot_motion` | Nav2 controller plugins (PD, Pure Pursuit) | [technical overview](docs/technical_overview.md) |
-| `diffbot_navigation` | Nav2 planner/controller/smoother servers, costmaps and launch | [technical overview](docs/technical_overview.md) |
+| `diffbot_navigation` | Nav2 servers, costmaps and behavior trees, with launch | [technical overview](docs/technical_overview.md) |
 | `diffbot_bringup` | Top-level launch files (simulated and real robot) | |
 
 ## Battery (3S LiPo, 2.2Ah)

@@ -28,29 +28,32 @@ Both bringup launch files default to `use_slam:=false`: `nav2_map_server` loads 
 
 Hand-built occupancy grid mapper in `diffbot_mapping`: consumes `/scan` + TF (ground-truth pose), raycasts each scan with Bresenham's line algorithm, and updates cell occupancy via a log-odds inverse sensor model (log-odds instead of raw probability so updates are a simple add, no overflow near 0/1). Run manually, not part of bringup — used to produce the static maps (`small_house`, `small_warehouse`) that `nav2_map_server` loads later.
 
-## Path & motion planning (Nav2 plugins)
+## Navigation stack (Nav2)
 
-`diffbot_planning` and `diffbot_motion` are Nav2 plugins, not standalone nodes. `diffbot_navigation` launches the Nav2 servers that load them; run it alongside `simulated_robot.launch.py` (map/AMCL running):
+`diffbot_navigation` launches the Nav2 servers, and `simulated_robot.launch.py` includes it (with the Nav2 RViz view). Set a goal with RViz's "Nav2 Goal" button.
 
-```sh
-ros2 launch diffbot_navigation navigation.launch.py
-```
-
-| Server | Plugin ids | Implementation |
+| Server | Plugin ids | Implementation in use |
 | --- | --- | --- |
-| `planner_server` | `GridBased`, `GridBasedFast` | `DijkstraPlanner`, `AStarPlanner` (`nav2_core::GlobalPlanner`) |
-| `controller_server` | `FollowPath`, `PurePursuit` | `PDMotionPlanner`, `PurePursuit` (`nav2_core::Controller`) |
-| `smoother_server` | `simple_smoother` | `nav2_smoother::SimpleSmoother`, called by the planners to smooth the path |
+| `planner_server` | `GridBased` | `nav2_smac_planner/SmacPlanner2D` |
+| `controller_server` | `FollowPath` | `RegulatedPurePursuitController` |
+| `smoother_server` | `simple_smoother` | `nav2_smoother::SimpleSmoother` |
+| `behavior_server` | `spin`, `backup`, `wait` | recovery behaviors |
+| `bt_navigator` | — | runs the behavior tree, exposes `navigate_to_pose` |
 
-Plugin parameters (gains, velocity limits, lookahead) live in `diffbot_navigation/config/`. The controller's `cmd_vel` feeds the `navigation` input of `twist_mux`.
+A `lifecycle_manager` configures and activates all of them in order. The controller's `cmd_vel` feeds the `navigation` input of `twist_mux`.
 
-Why these specific algorithms:
+**Behavior tree** (`diffbot_navigation/behavior_tree/`): three trees of increasing capability; the launch file points `bt_navigator` at the last one.
+1. `simple_navigation` — plan once, follow the path.
+2. `simple_navigation_w_replanning` — replans at 1 Hz while following.
+3. `simple_navigation_w_replanning_and_recovery` — if navigation fails, spin, wait, back up, then retry once.
+
+Own plugins: `diffbot_planning` (Dijkstra, A*) and `diffbot_motion` (PD, Pure Pursuit) are Nav2 plugins too, but commented out in `planner_server.yaml` and `controller_server.yaml`; uncomment them to swap in (plugin ids `GridBased`/`FollowPath` must stay, the behavior tree references them).
+
+Why these specific algorithms (our own plugins):
 - Graph built via **cell decomposition** over the costmap grid (not a visibility graph or Voronoi diagram) — it's grid-native, no extra geometry needed.
 - **A*** is Dijkstra plus a Manhattan-distance heuristic — same optimality guarantee, fewer cells expanded.
 - **Costmap-based cost**: the best path is the lowest total cost, not the fewest cells, so the planner may take a slightly longer route that stays clear of obstacles.
 - **PD, no I term**: a continuously re-planned path tracker has little steady-state error to fight, unlike a fixed-setpoint controller.
-
-These started as standalone nodes (subscribing to `/map` and `/goal_pose`, publishing a path and `/cmd_vel`) and were rewritten as plugins; the algorithms are unchanged, only the Nav2 lifecycle shell around them.
 
 ## Costmap
 
