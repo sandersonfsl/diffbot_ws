@@ -3,7 +3,7 @@
 <package format="3">
   <name>diffbot_navigation</name>
   <version>0.0.0</version>
-  <description>Nav2 servers (planner, controller, smoother) and costmap configuration for DiffBot</description>
+  <description>Nav2 servers (planner, controller, smoother, behaviors, BT navigator), behavior trees and costmap configuration for DiffBot</description>
   <maintainer email="sandersonfarias@gmail.com">developer</maintainer>
   <license>Apache-2.0</license>
 
@@ -12,10 +12,15 @@
   <exec_depend>ros2launch</exec_depend>
   <exec_depend>diffbot_planning</exec_depend>
   <exec_depend>diffbot_motion</exec_depend>
+  <exec_depend>nav2_behaviors</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>nav2_bt_navigator</exec_depend>
   <exec_depend>nav2_costmap_2d</exec_depend>
   <exec_depend>nav2_controller</exec_depend>
   <exec_depend>nav2_lifecycle_manager</exec_depend>
   <exec_depend>nav2_planner</exec_depend>
+  <exec_depend>nav2_regulated_pure_pursuit_controller</exec_depend>
+  <exec_depend>nav2_smac_planner</exec_depend>
   <exec_depend>nav2_smoother</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>

@@ -11,8 +11,13 @@ from launch_ros.actions import Node
 def generate_launch_description():
 
     use_sim_time = LaunchConfiguration("use_sim_time")
-    lifecycle_nodes = ["controller_server", "planner_server", "smoother_server"]
+    lifecycle_nodes = ["controller_server", "planner_server", "smoother_server", "bt_navigator", "behavior_server"]
     diffbot_navigation_pkg = get_package_share_directory("diffbot_navigation")
+
+    bt_xml = os.path.join(
+        diffbot_navigation_pkg,
+        "behavior_tree",
+        "simple_navigation_w_replanning_and_recovery.xml")
 
     use_sim_time_arg = DeclareLaunchArgument(
         "use_sim_time",
@@ -43,6 +48,36 @@ def generate_launch_description():
                 "config",
                 "planner_server.yaml"),
             {"use_sim_time": use_sim_time}
+        ],
+    )
+
+    nav2_behaviors = Node(
+        package="nav2_behaviors",
+        executable="behavior_server",
+        name="behavior_server",
+        output="screen",
+        parameters=[
+            os.path.join(
+                diffbot_navigation_pkg,
+                "config",
+                "behavior_server.yaml"),
+            {"use_sim_time": use_sim_time}
+        ],
+    )
+    
+    nav2_bt_navigator = Node(
+        package="nav2_bt_navigator",
+        executable="bt_navigator",
+        name="bt_navigator",
+        output="screen",
+        parameters=[
+            os.path.join(
+                diffbot_navigation_pkg,
+                "config",
+                "bt_navigator.yaml"),
+            {"use_sim_time": use_sim_time},
+            {"default_nav_to_pose_bt_xml": bt_xml},
+            {"default_nav_through_poses_bt_xml": bt_xml}
         ],
     )
 
@@ -77,5 +112,7 @@ def generate_launch_description():
         nav2_controller_server,
         nav2_planner_server,
         nav2_smoother_server,
+        nav2_behaviors,
+        nav2_bt_navigator,
         nav2_lifecycle_manager,
     ])
