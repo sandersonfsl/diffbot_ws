@@ -1,5 +1,15 @@
 # Raspberry Pi 5 (16GB) hardware setup
 
+## Battery (3S LiPo, 2.2Ah)
+
+| | Voltage | Per cell |
+| --- | --- | --- |
+| Fully charged (safe) | 12.6V | 4.2V |
+| Minimum charged (safe) — below this can cause permanent damage | 9V | 3.0V |
+| Recommended cutoff range | 9.9V – 11.1V | 3.3V – 3.7V |
+| Storage voltage | 11.4V | 3.8V |
+
+Safe charging current: 1C × 2.2Ah = **2.2A**
 
 ## OS
 
@@ -130,6 +140,8 @@ ls -l /dev/arduino /dev/rplidar   # both should now point at the right ttyUSB*
 this reason — don't revert it to a raw `ttyUSB0`/`ttyUSB1`.
 
 ## Bluetooth joystick (Logitech F710)
+
+The joystick is required, but Bluetooth shares the 2.4 GHz radio with Wi-Fi and can degrade the ROS link (higher latency/jitter) — see [troubleshooting](troubleshooting.md).
 
 ```sh
 sudo apt update
@@ -282,6 +294,15 @@ Day to day:
 ```sh
 docker exec -it diffbot_humble /bin/bash   # re-enter
 docker start diffbot_humble               # restart if exited
+```
+
+## ROS_DOMAIN_ID and RViz from another PC
+
+Simulation uses domain `0`; the real robot uses `42`. Export it in the Pi container and on the PC that runs RViz so both see the same topics:
+
+```sh
+export ROS_DOMAIN_ID=42
+rviz2 -d $(ros2 pkg prefix nav2_bringup)/share/nav2_bringup/rviz/nav2_default_view.rviz
 ```
 
 ## MPU6050 IMU — I2C setup

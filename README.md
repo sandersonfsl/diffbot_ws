@@ -2,7 +2,13 @@
 
 An autonomous differential-drive robot built from scratch in ROS 2 — control, odometry, localization, SLAM, path planning, and navigation.
 
-Following the base structure of Antonio Brandi's "Self-Driving and ROS 2 - Learn by Doing" reimplemented
+Following the base structure of Antonio Brandi's "Self-Driving and ROS 2 - Learn by Doing" course, reimplemented from scratch for ROS 2 Humble.
+
+<p align="center">
+  <img src="media/diffbot_final.gif" width="80%">
+  <br>
+  <sub>SLAM and Nav2 on the real robot — full video: <a href="media/diffbot_final.mp4">diffbot_final.mp4</a></sub>
+</p>
 
 ## The Robot
 
@@ -21,7 +27,7 @@ Following the base structure of Antonio Brandi's "Self-Driving and ROS 2 - Learn
 <p align="center">
   <img src="media/diffbot_slam.gif" width="60%">
   <br>
-  <sub>Real-world SLAM — robot camera (top) and RViz2 (bottom), side by side. Full clip: <a href="media/diffbot_live_slam_split.mp4">diffbot_live_slam_split.mp4</a></sub>
+  <sub>Real-world SLAM — robot camera (top) and RViz2 (bottom). Full clip: <a href="media/diffbot_live_slam_split.mp4">diffbot_live_slam_split.mp4</a></sub>
 </p>
 
 <p align="center">
@@ -37,6 +43,8 @@ Sensors: MPU6050 IMU and an [RPLIDAR C1](datasheets/rplidar_c1_datasheet.pdf) 2D
 - **Phase 1 — Control & Odometry**: ROS2 basics, locomotion, control, kinematics, TF2, odometry, sensor fusion (EKF).
 - **Phase 2 — Localization & Mapping**: probability, global localization, sensors, maps, SLAM.
 - **Phase 3 — Planning & Navigation**: path/motion planning, obstacle avoidance, Nav2, decision making.
+
+All three phases run in simulation and on the real robot. Real-robot Nav2 depends on a stable power supply and Wi-Fi link — see [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## Quick Start
 
@@ -89,17 +97,6 @@ diffbot_ws/
 | `diffbot_motion` | Nav2 controller plugins (PD, Pure Pursuit) | [technical overview](docs/technical_overview.md) |
 | `diffbot_navigation` | Nav2 servers, costmaps and behavior trees, with launch | [technical overview](docs/technical_overview.md) |
 | `diffbot_bringup` | Top-level launch files (simulated and real robot) | |
-
-## Battery (3S LiPo, 2.2Ah)
-
-| | Voltage | Per cell |
-| --- | --- | --- |
-| Fully charged (safe) | 12.6V | 4.2V |
-| Minimum charged (safe) — below this can cause permanent damage | 9V | 3.0V |
-| Recommended cutoff range | 9.9V – 11.1V | 3.3V – 3.7V |
-| Storage voltage | 11.4V | 3.8V |
-
-Safe charging current: 1C × 2.2Ah = **2.2A**
 
 ## Acknowledgments
 
