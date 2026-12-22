@@ -78,8 +78,7 @@ Trouble building or launching? See [docs/troubleshooting.md](docs/troubleshootin
 diffbot_ws/
 ├── src/            # ROS2 packages (see Packages below)
 ├── docs/           # setup/troubleshooting guides, wiring schematics
-├── media/          # photos/videos (Git LFS)
-└── notes/          # personal study notes (not pushed to GitHub)
+└── media/          # photos/videos (Git LFS)
 ```
 
 ## Packages
