@@ -70,7 +70,7 @@ ros2 launch diffbot_bringup simulated_robot.launch.py world_name:=small_house us
 ros2 launch diffbot_bringup real_robot.launch.py use_slam:=true
 ```
 
-Trouble building or launching? See [docs/troubleshooting.md](docs/troubleshooting.md). Setting up the real robot (Raspberry Pi, Docker, Arduino)? See [docs/raspberry_pi_setup.md](docs/raspberry_pi_setup.md).
+Trouble building or launching? See [docs/troubleshooting.md](docs/troubleshooting.md). Setting up the real robot (Raspberry Pi, Docker, Arduino) or mapping your own environment? See [docs/raspberry_pi_setup.md](docs/raspberry_pi_setup.md).
 
 ## Structure
 

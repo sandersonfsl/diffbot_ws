@@ -305,6 +305,33 @@ export ROS_DOMAIN_ID=42
 rviz2 -d $(ros2 pkg prefix nav2_bringup)/share/nav2_bringup/rviz/nav2_default_view.rviz
 ```
 
+## Map your own environment
+
+Build a map once with SLAM, save it, then localize against it (AMCL) in later runs.
+
+1. Map with the joystick (hold RB, drive slowly, cover the whole area):
+
+   ```sh
+   ros2 launch diffbot_bringup real_robot.launch.py use_slam:=true
+   ```
+
+2. Save it into the workspace (new folder name = `map_name`):
+
+   ```sh
+   mkdir -p src/diffbot_mapping/maps/my_room
+   ros2 run nav2_map_server map_saver_cli -f src/diffbot_mapping/maps/my_room/map
+   ```
+
+3. Rebuild so the map is installed, then relaunch using it:
+
+   ```sh
+   colcon build --packages-select diffbot_mapping
+   source install/setup.bash
+   ros2 launch diffbot_bringup real_robot.launch.py map_name:=my_room
+   ```
+
+The map is `map.pgm` + `map.yaml` under `diffbot_mapping/maps/<map_name>/`. In RViz, set the robot's starting pose with **2D Pose Estimate** so AMCL converges, then send goals with **Nav2 Goal**.
+
 ## MPU6050 IMU — I2C setup
 
 `i2c-tools`, `libi2c-dev`, `python3-smbus` come in automatically via the

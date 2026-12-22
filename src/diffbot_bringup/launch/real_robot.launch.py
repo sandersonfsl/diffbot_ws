@@ -15,6 +15,13 @@ def generate_launch_description():
         default_value="false"
     )
 
+    map_name = LaunchConfiguration("map_name")
+
+    map_name_arg = DeclareLaunchArgument(
+        "map_name",
+        default_value="small_house"
+    )
+
     hardware_interface = IncludeLaunchDescription(
         os.path.join(
             get_package_share_directory("diffbot_firmware"),
@@ -75,7 +82,8 @@ def generate_launch_description():
             "global_localization.launch.py"
         ),
         launch_arguments={
-            "use_sim_time": "False"
+            "use_sim_time": "False",
+            "map_name": map_name
         }.items(),
         condition=UnlessCondition(use_slam)
     )
@@ -105,6 +113,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         use_slam_arg,
+        map_name_arg,
         hardware_interface,
         laser_driver,
         controller,
