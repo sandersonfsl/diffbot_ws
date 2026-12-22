@@ -52,7 +52,7 @@ Requires [Git LFS](https://git-lfs.com/) (media + Gazebo world models) and git s
 
 ```sh
 git lfs install
-git clone --recurse-submodules <repo-url>
+git clone --recurse-submodules https://github.com/sandersonfsl/diffbot_ws.git
 cd diffbot_ws
 colcon build
 . install/setup.bash
