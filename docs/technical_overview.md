@@ -72,7 +72,7 @@ Why: a plain occupancy grid treats the robot as a point and knows nothing about 
 
 ## Hardware interface (`diffbot_firmware`)
 
-Real robot only. `diffbot_interface` is a `hardware_interface::SystemInterface` plugin talking to an Arduino Nano over `LibSerial` (`/dev/arduino`, udev-pinned), running the `robot_control` sketch (wheel velocity commands in, encoder ticks out). `mpu6050_driver.py` reads the IMU over I2C and publishes `/imu/out`.
+Real robot only. `diffbot_interface` is a `hardware_interface::SystemInterface` plugin talking to an Arduino Nano over `LibSerial` (`/dev/arduino`, udev-pinned), running the `robot_control` sketch (wheel velocity commands in, encoder ticks out). `mpu6050_driver.py` reads the IMU over I2C and publishes `/imu/out`. **Note:** on the real robot the IMU is read and published but not fused yet — the EKF (`ekf.yaml`, which reads the simulated `odom_noisy`) only runs in simulation, so real-robot odometry comes from the wheels alone.
 
 ## Safety stop (`diffbot_utils`)
 
