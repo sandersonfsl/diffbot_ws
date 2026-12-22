@@ -27,11 +27,7 @@ Following the base structure of Antonio Brandi's "Self-Driving and ROS 2 - Learn
 <p align="center">
   <img src="media/diffbot_nav2_goal.gif" width="60%">
   <br>
-  <sub>Nav2 Goal in RViz2 on the real robot — full clip: <a href="media/nav_2_rviz.mp4">nav_2_rviz.mp4</a></sub>
-</p>
-
-<p align="center">
-  <sub>Full stack walkthrough (robot camera and RViz2): <a href="media/diffbot_sync_preview.mp4">diffbot_sync_preview.mp4</a></sub>
+  <sub>Nav2 Goal in RViz2 on the real robot — full project video (SLAM, Nav2 goal, real-robot path following): <a href="media/diffbot_final.mp4">diffbot_final.mp4</a></sub>
 </p>
 
 Sensors: MPU6050 IMU and an [RPLIDAR C1](datasheets/rplidar_c1_datasheet.pdf) 2D LiDAR. Full wiring diagram: [`docs/schematics/diffbot_full_wiring.png`](docs/schematics/diffbot_full_wiring.png) ([Fritzing source](docs/schematics/diffbot_full_wiring.fzz)).
